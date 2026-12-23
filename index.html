@@ -3,280 +3,1057 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Auditor Integral UDH — GEPIYT-VRI-001 (2025)</title>
+  <title>Revisor UDH - GEPIYT-VRI-001 (Guía 2025)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            udh: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22'
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #f1f5f9; --card: #fff; --ink: #0f172a; --muted: #475569;
-      --primary: #0f4c81; --ok-bg: #dcfce7; --ok-ink: #166534;
-      --warn-bg: #fee2e2; --warn-ink: #991b1b; --border: #cbd5e1;
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-break { page-break-before: always; }
     }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 20px; }
-    .wrap { max-width: 1180px; margin: 0 auto; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-    h1 { margin: 0 0 4px; color: var(--primary); font-size: 1.35rem; }
-    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
-    label { display: block; font-weight: 600; font-size: 0.88rem; margin-top: 8px; }
-    input, select, textarea { width: 100%; margin-top: 5px; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    button { border: 0; border-radius: 8px; padding: 10px 15px; font-weight: 600; cursor: pointer; background: var(--primary); color: #fff; }
-    button.green { background: #15803d; }
-    button.ghost { background: #e2e8f0; color: var(--ink); }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
-    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-    .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #f8fafc; }
-    .kpi strong { display: block; font-size: 1.3rem; color: var(--primary); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
-    th { background: #f1f5f9; position: sticky; top: 0; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
-    .ok { background: var(--ok-bg); color: var(--ok-ink); }
-    .fail { background: var(--warn-bg); color: var(--warn-ink); }
+    .drop-active { border-color: #059669 !important; background-color: #ecfdf5 !important; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="card">
-      <h1>Auditor Integral de Tesis UDH (GEPIYT-VRI-001 · v1.0 · 25/07/2025)</h1>
-      <div class="meta">Catálogo normativo completo embebido (Proyecto Rúbrica N.º 1 e Informe Final Rúbrica N.º 2 + Evidencias).</div>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
 
-      <div class="grid">
-        <label>Documento a evaluar
-          <select id="docTipo" onchange="renderChecklist()">
+  <!-- Toast de notificación -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-udh-950 text-white px-4 py-3 text-sm font-medium shadow-xl flex items-center gap-2.5">
+    <span id="toastDot" class="h-2.5 w-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMsg">Listo</span>
+  </div>
+
+  <!-- Encabezado Institucional -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-900/15 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-udh-900 to-udh-600 text-white flex items-center justify-center font-extrabold text-sm shadow">
+          UDH
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-udh-950">Revisor UDH - GEPIYT-VRI-001</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-udh-50 text-udh-800 border border-udh-200">
+              Versión 1.0 · 25/07/2025
+            </span>
+          </div>
+          <p class="text-xs text-slate-600">
+            Auditoría de Proyectos e Informes Finales de Tesis · Universidad de Huánuco · Sin backend
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnPrintPdf" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-udh-800 hover:bg-udh-700 text-white transition">
+          Imprimir / Guardar PDF
+        </button>
+        <button id="btnExportJson" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 transition">
+          JSON
+        </button>
+        <button id="btnExportCsv" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 transition">
+          CSV
+        </button>
+        <button id="btnExportHtml" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-udh-300 bg-udh-50 hover:bg-udh-100 text-udh-900 transition">
+          Reporte HTML
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- Panel de Carga y Configuración -->
+    <section class="no-print bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
+        <div>
+          <label for="selModalidad" class="block text-xs font-bold text-slate-700 mb-1">Modalidad del Documento</label>
+          <select id="selModalidad" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-udh-600">
             <option value="proyecto">Proyecto de Investigación (Rúbrica N.º 1)</option>
             <option value="informe">Informe Final de Tesis (Rúbrica N.º 2)</option>
           </select>
-        </label>
-        <label>Estilo de citación
-          <select id="estilo">
+        </div>
+        <div>
+          <label for="selEstilo" class="block text-xs font-bold text-slate-700 mb-1">Estilo de Citación</label>
+          <select id="selEstilo" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-udh-600">
             <option value="APA 7.ª ed.">APA 7.ª ed.</option>
             <option value="Vancouver">Vancouver</option>
           </select>
-        </label>
-        <label>Nivel académico
-          <select id="nivel">
-            <option value="pregrado">Pregrado / Título Profesional</option>
-            <option value="posgrado">Posgrado (Maestría / Doctorado)</option>
+        </div>
+        <div>
+          <label for="selNivel" class="block text-xs font-bold text-slate-700 mb-1">Nivel Académico</label>
+          <select id="selNivel" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-udh-600">
+            <option value="Pregrado">Pregrado / Título Profesional</option>
+            <option value="Posgrado">Posgrado (Maestría / Doctorado)</option>
           </select>
-        </label>
+        </div>
+        <div class="flex flex-col justify-end gap-2 sm:flex-row md:flex-col lg:flex-row">
+          <button id="btnSampleProyecto" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-udh-50 hover:bg-udh-100 text-udh-900 border border-udh-200 transition">
+            Ejemplo Proyecto
+          </button>
+          <button id="btnSampleInforme" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">
+            Ejemplo Informe
+          </button>
+        </div>
       </div>
 
-      <div class="grid">
-        <label>Título del estudio
-          <input id="titulo" placeholder="Variable(s), unidad de estudio, ámbito genérico, año (≤ 20 palabras)" />
-        </label>
-        <label>Jurado / Revisor
-          <input id="revisor" placeholder="Ej. Mg. / Dr. Nombre y Apellidos" />
-        </label>
-        <label>Subir borrador (.txt / .md)
-          <input type="file" id="archivo" accept=".txt,.md" />
-        </label>
+      <!-- Arrastrar y soltar .docx -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-2xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition hover:border-udh-600 hover:bg-udh-50/40">
+          <input id="fileInput" type="file" accept=".docx,.txt,.md" class="hidden" />
+          <div class="h-12 w-12 rounded-2xl bg-udh-100 text-udh-800 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-slate-800">Arrastra tu archivo Word (.docx) aquí</p>
+          <p class="text-xs text-slate-500 mt-1">o haz clic para seleccionar (.docx, .txt, .md)</p>
+          <p id="fileMeta" class="text-[11px] font-mono text-udh-800 mt-2.5 break-all"></p>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="inpTitulo" class="block text-xs font-bold text-slate-700 mb-1">Título del Estudio (opcional si viene en el Word)</label>
+              <input id="inpTitulo" type="text" placeholder="Se detecta automáticamente o escríbelo aquí..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-udh-600" />
+            </div>
+            <div>
+              <label for="inpRevisor" class="block text-xs font-bold text-slate-700 mb-1">Revisor / Jurado</label>
+              <input id="inpRevisor" type="text" value="Jurado / Revisor UDH" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-udh-600" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="txtContenido" class="text-xs font-bold text-slate-700">Texto extraído / editable del documento</label>
+              <span id="docStats" class="text-[11px] font-mono text-slate-500">0 palabras · 0 tablas</span>
+            </div>
+            <textarea id="txtContenido" rows="6" placeholder="Sube un archivo .docx o pega aquí el contenido completo de tu proyecto o informe final..." class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-udh-600"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="xmlMetaBox" class="text-[11px] text-slate-500 font-mono">
+              Metadatos XML: sin archivo cargado
+            </div>
+            <button id="btnAuditar" type="button" class="px-5 py-2.5 rounded-xl bg-udh-700 hover:bg-udh-600 text-white text-sm font-bold shadow transition">
+              Ejecutar Auditoría Completa
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Semáforo y Puntuación Global -->
+    <section id="summarySection" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-center">
+        <div class="lg:col-span-2 flex items-center gap-4">
+          <div id="semaforoBadge" class="h-16 w-16 rounded-2xl bg-slate-200 text-slate-700 flex flex-col items-center justify-center shrink-0">
+            <span id="scoreNum" class="text-2xl font-extrabold leading-none">0%</span>
+            <span class="text-[10px] font-bold uppercase mt-0.5">Cumple</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-extrabold text-udh-950">Puntuación Global y Dictamen</h2>
+              <span id="dictamenPill" class="text-xs font-bold px-3 py-0.5 rounded-full bg-slate-100 text-slate-700">Pendiente</span>
+            </div>
+            <p id="dictamenDesc" class="text-xs sm:text-sm text-slate-600 mt-1">
+              Carga un archivo .docx o haz clic en "Ejemplo Proyecto" / "Ejemplo Informe" para auditar.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 lg:col-span-2">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-center">
+            <div id="kpiOk" class="text-xl font-extrabold text-emerald-800">0</div>
+            <div class="text-[11px] font-semibold text-emerald-700">Cumple</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-center">
+            <div id="kpiObs" class="text-xl font-extrabold text-amber-800">0</div>
+            <div class="text-[11px] font-semibold text-amber-700">Observación</div>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3 text-center">
+            <div id="kpiFail" class="text-xl font-extrabold text-rose-800">0</div>
+            <div class="text-[11px] font-semibold text-rose-700">No cumple</div>
+          </div>
+        </div>
       </div>
 
-      <label>Contenido del proyecto o informe final
-        <textarea id="texto" rows="8" placeholder="Pega aquí el texto completo o por capítulos para auditar..."></textarea>
-      </label>
+      <div class="mt-4 w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+        <div id="progressBar" class="h-full bg-udh-600 transition-all duration-500" style="width:0%"></div>
+      </div>
+    </section>
 
-      <div class="actions">
-        <button onclick="auditarTodo()">Auditar según Guía UDH</button>
-        <button class="green" onclick="exportarWord()">Generar Word de Observaciones (.doc)</button>
-        <button class="ghost" onclick="cargarDemo()">Cargar ejemplo</button>
-      </div>
-    </div>
+    <!-- Navegación por Pestañas -->
+    <nav class="no-print flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <button data-tab="resumen" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-udh-800 text-white transition">
+        Resumen y Hallazgos
+      </button>
+      <button data-tab="capitulos" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+        Detalle por Capítulos
+      </button>
+      <button data-tab="rubrica" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+        Checklist de Rúbrica Oficial
+      </button>
+      <button data-tab="tecnicas" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition">
+        Verificaciones Técnicas Automáticas
+      </button>
+    </nav>
 
-    <div class="card" id="panelAuditoria" style="display:none;">
-      <h2 style="margin:0 0 6px;font-size:1.15rem;">Dictamen y Checklist Normativo</h2>
-      <p id="dictamenTexto" style="margin:0 0 10px;font-weight:700;"></p>
-      <div class="kpis">
-        <div class="kpi"><span class="meta">Criterios</span><strong id="kTotal">0</strong></div>
-        <div class="kpi"><span class="meta">Cumplen</span><strong id="kOk">0</strong></div>
-        <div class="kpi"><span class="meta">Observados</span><strong id="kFail">0</strong></div>
-        <div class="kpi"><span class="meta">Palabras título</span><strong id="kTit">0</strong></div>
+    <!-- Pestaña 1: Resumen y Hallazgos -->
+    <section id="tab-resumen" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-udh-950 uppercase tracking-wide">Hallazgos Críticos y Prioritarios</h3>
+          <div id="hallazgosList" class="space-y-2.5"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-extrabold text-udh-950 uppercase tracking-wide">Estructura Detectada (.docx)</h3>
+          <div id="headingsList" class="space-y-1.5 text-xs text-slate-700 max-h-72 overflow-auto"></div>
+          <div class="pt-2 border-t border-slate-100">
+            <h4 class="text-xs font-bold text-slate-700 mb-1.5">Tablas Extraídas</h4>
+            <div id="tablesPreview" class="space-y-2 text-[11px] font-mono text-slate-600 max-h-40 overflow-auto"></div>
+          </div>
+        </div>
       </div>
-      <div style="max-height:540px;overflow:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:14%">Sección / Ítem</th>
-              <th style="width:28%">Requisito Guía UDH 2025</th>
-              <th style="width:10%">Estado</th>
-              <th style="width:24%">Observación</th>
-              <th style="width:24%">Solución / Acción (editable)</th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
+    </section>
+
+    <!-- Pestaña 2: Detalle por Capítulos -->
+    <section id="tab-capitulos" class="tab-panel hidden space-y-4">
+      <div id="capitulosGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- Pestaña 3: Checklist de Rúbrica Oficial -->
+    <section id="tab-rubrica" class="tab-panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="rubricaTitle" class="text-base font-extrabold text-udh-950">Rúbrica Oficial</h3>
+            <p class="text-xs text-slate-500">Marca Cumple / No cumple / Observación y edita comentarios de levantamiento.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <button id="btnAutoRubrica" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-udh-50 hover:bg-udh-100 text-udh-900 border border-udh-200">
+              Sincronizar con Auditoría Automática
+            </button>
+            <button id="btnResetRubrica" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+              Limpiar Marcas
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-udh-900 text-white text-left">
+                <th class="p-2.5 rounded-tl-xl w-14">N.º</th>
+                <th class="p-2.5 w-32">Sección</th>
+                <th class="p-2.5">Criterio Oficial (GEPIYT-VRI-001)</th>
+                <th class="p-2.5 w-40">Estado</th>
+                <th class="p-2.5 w-64 rounded-tr-xl">Observación / Solución</th>
+              </tr>
+            </thead>
+            <tbody id="rubricaBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- Pestaña 4: Verificaciones Técnicas Automáticas -->
+    <section id="tab-tecnicas" class="tab-panel hidden space-y-4">
+      <div id="tecnicasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+  </main>
+
+  <footer class="no-print border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    Revisor UDH - GEPIYT-VRI-001 · Universidad de Huánuco · Procesamiento 100% local en el navegador.
+  </footer>
 
   <script>
-    // Catálogo integral de la Guía UDH GEPIYT-VRI-001 (v1.0, 25/07/2025)
-    const GUIA_CATALOGO = {
-      proyecto: [
-        { sec: "Carátula / Título", req: "Línea de investigación vigente, variables, unidad de estudio, ámbito genérico (salvo permiso) y ≤ 20 palabras.", sol: "Ajuste el título a ≤ 20 palabras (sin institución/tiempo), mayúscula inicial y ámbito genérico si no hay autorización." },
-        { sec: "Cap. I · Problema", req: "Descripción (2–4 págs., 10–15 citas): tráiler, magnitud (global/nacional/regional), causas, consecuencias y alternativas.", sol: "Estructure los 5 párrafos con estadísticas vigentes y citas APA/Vancouver." },
-        { sec: "Cap. I · Formulación", req: "Problema general y específicos coherentes con el nivel y naturaleza (unidimensional/multidimensional), sin juicios de valor.", sol: "Aplique el algoritmo sintáctico de la guía y elimine términos como 'bueno', 'malo' o 'adecuado'." },
-        { sec: "Cap. I · Objetivos", req: "Objetivo general y específicos en infinitivo, alineados con título y problemas.", sol: "Use verbos en infinitivo acordes al nivel (descriptivo, relacional, explicativo, predictivo o aplicativo)." },
-        { sec: "Cap. I · Justificación", req: "Teórica, práctica, metodológica y social (un párrafo por criterio; sin exceso de citas).", sol: "Redacte aporte teórico, beneficiarios prácticos, aporte metodológico y alcance social." },
-        { sec: "Cap. I · Limitaciones", req: "Población, costo y tiempo (y validez externa), cada una con su solución.", sol: "Detalle cada limitación junto con su medida de mitigación." },
-        { sec: "Cap. I · Viabilidad", req: "Un párrafo con población (ideal >100 en observacionales), costo y duración ≤ 2 años.", sol: "Consigne acceso, financiamiento y plazo total ≤ 2 años en un solo párrafo." },
-        { sec: "Cap. II · Antecedentes", req: "6 a 9 estudios (internacionales, nacionales, locales), ≤ 5 años, orden descendente, pasado y 3.ª persona.", sol: "Incluya lugar, año, autor, título entre comillas, metodología, hallazgo y aporte; en posgrado solo posgrado." },
-        { sec: "Cap. II · Teorías/Conceptos", req: "≥ 2 teorías (general y específica: qué trata, aportes, relación) + bases conceptuales con autores institucionales.", sol: "Cite cada párrafo y organice las bases conceptuales por variable y dimensión." },
-        { sec: "Cap. II · Hipótesis", req: "Hi y H0 coherentes con problemas y nivel (en descriptivos, opcionales/comparativas).", sol: "Formule hipótesis alterna y nula para general y específicas cuando corresponda." },
-        { sec: "Cap. II · Variables", req: "Identificación según nivel (interés, supervisión, dependiente/independiente, etc.) y caracterización.", sol: "Clasifique variables de estudio y de caracterización según la tabla de la guía." },
-        { sec: "Cap. II · Operacionalización", req: "Cuadro horizontal: variable, definición conceptual/operacional, dimensiones (≥2 o 'única'), indicadores, valores, tipo, escala, instrumento.", sol: "Complete todas las columnas y verifique coherencia entre escala y prueba estadística." },
-        { sec: "Cap. III · Metodología", req: "Tipo (4 criterios de Supo), enfoque, nivel, diseño con diagrama y leyenda (en futuro en proyecto).", sol: "Incluya intervención, fuente, mediciones, variables y esquema simbólico del diseño." },
-        { sec: "Cap. III · Población/Muestra", req: "Población delimitada, inclusión (≥3) y exclusión (≥2, no negación); ≤ 300 censo o fórmula muestral con margen 5%.", sol: "Adjunte marco muestral/fórmula o justifique totalidad poblacional." },
-        { sec: "Cap. III · Instrumentos", req: "Fichas técnicas; validez cualitativa (juicio de expertos / prueba piloto 15–20) y cuantitativa (KR-20 / Cronbach > 0,7) si aplica.", sol: "Argumente omisión si es retrospectivo, mecánico o estandarizado en Perú." },
-        { sec: "Cap. III · Análisis/Ética", req: "Procesamiento, descriptivo, inferencial (ritual α = 0,05) y ética (Código UDH, Ley N.º 29733, consentimiento).", sol: "Detalle control/codificación, pruebas según normalidad y principios bioéticos." },
-        { sec: "Cap. IV · Admin.", req: "Diagrama de Gantt (planificación, ejecución, informe, publicación) y presupuesto (RR. HH., materiales, financieros).", sol: "Verifique coherencia de fases, semanas y totales presupuestarios." },
-        { sec: "Cap. V / Anexos", req: "Mínimo 25 referencias; anexos: matriz de consistencia, instrumentos, validación, permisos y consentimiento.", sol: "Complete las columnas de la matriz de consistencia y adjunte evidencias." }
-      ],
-      informe: [
-        { sec: "Preliminares", req: "Carátula, contraportada, dedicatoria (≤2), agradecimiento, índices automáticos (contenido, tablas, figuras).", sol: "Actualice campos automáticos y verifique formato oficial UDH." },
-        { sec: "Resumen / Abstract", req: "Máx. 250 palabras (Objetivo, Métodos, Resultados, Conclusión) y 5–10 palabras clave DeCS/MeSH + traducción.", sol: "Sintetice el resumen a ≤ 250 palabras y valide descriptores DeCS/MeSH." },
-        { sec: "Introducción", req: "Máx. 1,5 páginas: breve problema, objetivo, tipo de estudio y estructura del informe.", sol: "Reduzca a ≤ 1,5 páginas manteniendo el panorama general." },
-        { sec: "Cap. I–III (Pasado)", req: "Problema, marco teórico, variables, hipótesis y metodología redactados en tiempo pasado.", sol: "Actualice tiempos verbales de ejecución en metodología y capítulos previos." },
-        { sec: "Cap. IV · Resultados", req: "Descriptivos por objetivos/globales e inferenciales; coma decimal (Ley 23560), p en cursiva, <10 en letras (salvo unidades).", sol: "Corrija puntos decimales por comas, aplique cursiva a p y evite duplicar tablas/figuras." },
-        { sec: "Cap. V · Discusión", req: "Contraste con teorías y ≥3 estudios coincidentes y discrepantes; fortalezas, limitaciones y futuros estudios.", sol: "Evite repetir tablas; use conectores analíticos y sustento empírico." },
-        { sec: "Conclusiones/Rec.", req: "Conclusiones numeradas por objetivo; recomendaciones viables por niveles institucionales (con letras).", sol: "Vincule cada conclusión a su objetivo y precise acciones institucionales." },
-        { sec: "Referencias / Anexos", req: "Mínimo 50% artículos científicos; anexos + carpeta de evidencias (instrumentos pre/post, constancias, BD, consentimientos, fotos).", sol: "Verifique proporción de artículos indexados y complete la carpeta de evidencias." }
-      ]
+    // =========================================================================
+    // 1. CATÁLOGO OFICIAL DE RÚBRICAS (GEPIYT-VRI-001, v1.0, 25/07/2025)
+    // =========================================================================
+    const RUBRICA_1_PROYECTO = [
+      { n: 1, sec: 'Carátula', c: 'Responde a una línea de investigación vigente del Programa académico.' },
+      { n: 2, sec: 'Carátula', c: 'El título contiene variable(s), unidad de estudio y ámbito espacial.' },
+      { n: 3, sec: 'Carátula', c: 'Contiene un máximo de 20 palabras, sin contar institución ni tiempo.' },
+      { n: 4, sec: 'Cap. I', c: 'Describe hechos, magnitud internacional/nacional/local con datos vigentes, causas, consecuencias y alternativas.' },
+      { n: 5, sec: 'Cap. I', c: 'Enfoca la problemática a la población en estudio considerando normativas vigentes.' },
+      { n: 6, sec: 'Cap. I', c: 'Cada párrafo está citado y referenciado según normativa vigente (APA 7.ª o Vancouver).' },
+      { n: 7, sec: 'Cap. I', c: 'Formula interrogantes de acuerdo al nivel del estudio.' },
+      { n: 8, sec: 'Cap. I', c: 'El problema general responde al título del estudio.' },
+      { n: 9, sec: 'Cap. I', c: 'Los problemas específicos guardan coherencia con la naturaleza de la variable (unidimensional/multidimensional).' },
+      { n: 10, sec: 'Cap. I', c: 'El objetivo general responde al título y guarda relación con problemas general y específicos.' },
+      { n: 11, sec: 'Cap. I', c: 'Los objetivos son redactados usando verbos en infinitivo según nivel de investigación.' },
+      { n: 12, sec: 'Cap. I', c: 'La justificación describe importancia, por qué y para qué, beneficios y beneficiarios directos.' },
+      { n: 13, sec: 'Cap. I', c: 'Describe limitaciones según población, costo, tiempo, aspectos metodológicos y validez externa.' },
+      { n: 14, sec: 'Cap. I', c: 'Describe viabilidad según acceso a población, costo y tiempo (≤ 2 años).' },
+      { n: 15, sec: 'Cap. II', c: 'Antecedentes mundial, nacional y local (mín. 6, máx. 9; si falta local, indicarlo explícitamente).' },
+      { n: 16, sec: 'Cap. II', c: 'Orden cronológico descendente (más reciente al más lejano, ≤ 5 años).' },
+      { n: 17, sec: 'Cap. II', c: 'Acordes al nivel de investigación y proximidad con variables, priorizando artículos científicos.' },
+      { n: 18, sec: 'Cap. II', c: 'Incluye lugar, año, autor(es), título entre comillas, metodología, hallazgos y aporte (pasado, 3.ª persona).' },
+      { n: 19, sec: 'Cap. II', c: 'Bases teóricas: mín. 2 teorías/leyes/paradigmas/normas con aportes y relación al estudio, citadas.' },
+      { n: 20, sec: 'Cap. II', c: 'Bases conceptuales: conceptualiza variables y dimensiones priorizando autores institucionales (mín. 1).' },
+      { n: 21, sec: 'Cap. II', c: 'Cada párrafo de bases conceptuales está citado y referenciado.' },
+      { n: 22, sec: 'Cap. II', c: 'Las hipótesis dan respuesta a la formulación de los problemas.' },
+      { n: 23, sec: 'Cap. II', c: 'Las hipótesis se plantean según nivel (descriptivos: opcionales/comparativas).' },
+      { n: 24, sec: 'Cap. II', c: 'Identifica variables según el nivel del estudio.' },
+      { n: 25, sec: 'Cap. II', c: 'Identifica variables de caracterización.' },
+      { n: 26, sec: 'Cap. II', c: 'Operacionalización: variable, dimensión, indicador, tipo, escala, valor final/baremo, instrumento.' },
+      { n: 27, sec: 'Cap. II', c: 'Operacionaliza también variables de caracterización de la muestra si las hubiera.' },
+      { n: 28, sec: 'Cap. III', c: 'Tipo según 4 criterios de Supo (intervención, fuente, mediciones, variables de interés).' },
+      { n: 29, sec: 'Cap. III', c: 'Identifica enfoque y nivel especificando aplicación al estudio (sin citar).' },
+      { n: 30, sec: 'Cap. III', c: 'Esquematiza el diseño de investigación y describe su leyenda.' },
+      { n: 31, sec: 'Cap. III', c: 'Describe población, ubicación, tiempo y cantidad con fuente confiable (tabla si hay estratos).' },
+      { n: 32, sec: 'Cap. III', c: 'Criterios de inclusión (mín. 3) y exclusión (mín. 2, no negación); eliminación/reposición si aplica.' },
+      { n: 33, sec: 'Cap. III', c: 'Muestreo probabilístico: población representativa (>100) y fórmula con margen de error 5%.' },
+      { n: 34, sec: 'Cap. III', c: 'Muestreo no probabilístico en humanos: >100 o censo si ≤ 100.' },
+      { n: 35, sec: 'Cap. III', c: 'No humanos / in vitro: muestra determinada a criterio del investigador.' },
+      { n: 36, sec: 'Cap. III', c: 'Describe brevemente ámbito y tiempo de ejecución.' },
+      { n: 37, sec: 'Cap. III', c: 'Fichas técnicas por variable (técnica, nombre, autor, estructura, baremo, momento, tiempo).' },
+      { n: 38, sec: 'Cap. III', c: 'Validez cualitativa en prospectivos no estandarizados (racional, juicio de expertos, 1.ª prueba piloto).' },
+      { n: 39, sec: 'Cap. III', c: 'Validez cuantitativa con 2.ª prueba piloto (KR-20, Alfa de Cronbach, Test-Retest).' },
+      { n: 40, sec: 'Cap. III', c: 'Omisión de validación argumentada en retrospectivos, mecánicos o estandarizados en Perú.' },
+      { n: 41, sec: 'Cap. III', c: 'Procedimientos de recolección paso a paso (permisos, marco, consentimiento, aplicación).' },
+      { n: 42, sec: 'Cap. III', c: 'Revisión, codificación, clasificación y presentación de datos.' },
+      { n: 43, sec: 'Cap. III', c: 'Análisis estadístico descriptivo según tipo de variable.' },
+      { n: 44, sec: 'Cap. III', c: 'Análisis estadístico inferencial según tipo de variable y ritual de significancia (α = 0,05).' },
+      { n: 45, sec: 'Cap. III', c: 'Principios éticos del Código UDH (896-2025-R-CU-UDH) / Ley 29733 / normas ingeniería.' },
+      { n: 46, sec: 'Cap. IV', c: 'Diagrama de Gantt por etapas (planificación, ejecución, informe final, publicación) y semanas.' },
+      { n: 47, sec: 'Cap. IV', c: 'Presupuesto detallado: recursos humanos, materiales y financieros.' },
+      { n: 48, sec: 'Cap. V', c: 'Mínimo 25 referencias bibliográficas.' },
+      { n: 49, sec: 'Anexos', c: 'Matriz de consistencia con columnas obligatorias (título, problemas, objetivos, hipótesis, variables, metodología).' },
+      { n: 50, sec: 'Anexos', c: 'Instrumentos de recolección de datos (ficha técnica, instrucciones, instrumento).' },
+      { n: 51, sec: 'Anexos', c: 'Mapa de ubicación (si aplica).' },
+      { n: 52, sec: 'Anexos', c: 'Solicitud de permiso para ejecutar el estudio (si aplica).' },
+      { n: 53, sec: 'Anexos', c: 'Documento de respuesta del ámbito donde ejecuta el estudio (si aplica).' },
+      { n: 54, sec: 'Anexos', c: 'Consentimiento informado (si aplica).' }
+    ];
+
+    const RUBRICA_2_INFORME = [
+      { n: 1, sec: 'Título', c: 'Responde a una línea de investigación vigente del Programa académico.' },
+      { n: 2, sec: 'Título', c: 'Contiene variable(s), unidad de estudio y ámbito espacial.' },
+      { n: 3, sec: 'Título', c: 'Máximo 20 palabras, sin contar institución ni tiempo.' },
+      { n: 4, sec: 'Preliminares', c: 'Carátula oficial UDH según programa académico.' },
+      { n: 5, sec: 'Preliminares', c: 'Contraportada rellenada.' },
+      { n: 6, sec: 'Preliminares', c: 'Dedicatoria, agradecimiento e introducción.' },
+      { n: 7, sec: 'Preliminares', c: 'Resumen y Abstract (máx. 250 palabras) y mín. 5 palabras clave (DeCS/MeSH).' },
+      { n: 8, sec: 'Preliminares', c: 'Índices automáticos: contenido, tablas y figuras.' },
+      { n: 9, sec: 'Cap. I', c: 'Descripción del problema con magnitud, causas, consecuencias y alternativas.' },
+      { n: 10, sec: 'Cap. I', c: 'Enfoque poblacional y normativas vigentes.' },
+      { n: 11, sec: 'Cap. I', c: 'Párrafos citados y referenciados según APA 7.ª o Vancouver.' },
+      { n: 12, sec: 'Cap. I', c: 'Formulación de problemas según nivel.' },
+      { n: 13, sec: 'Cap. I', c: 'Problema general responde al título.' },
+      { n: 14, sec: 'Cap. I', c: 'Problemas específicos coherentes con naturaleza de variable.' },
+      { n: 15, sec: 'Cap. I', c: 'Objetivo general responde al título y problemas.' },
+      { n: 16, sec: 'Cap. I', c: 'Objetivos en infinitivo según nivel.' },
+      { n: 17, sec: 'Cap. I', c: 'Justificación: importancia, por qué, para qué, beneficios y beneficiarios.' },
+      { n: 18, sec: 'Cap. I', c: 'Limitaciones (población, costo, tiempo, metodología, validez externa) y soluciones aplicadas.' },
+      { n: 19, sec: 'Cap. I', c: 'Viabilidad (acceso, costo, tiempo).' },
+      { n: 20, sec: 'Cap. II', c: 'Antecedentes mundial, nacional y local (6 a 9; si falta local, indicarlo).' },
+      { n: 21, sec: 'Cap. II', c: 'Orden cronológico descendente (≤ 5 años).' },
+      { n: 22, sec: 'Cap. II', c: 'Acordes al nivel y variables, priorizando artículos científicos.' },
+      { n: 23, sec: 'Cap. II', c: 'Lugar, año, autor(es), título entre comillas, metodología, hallazgos y aporte (pasado, 3.ª persona).' },
+      { n: 24, sec: 'Cap. II', c: 'Hipótesis responden a problemas.' },
+      { n: 25, sec: 'Cap. II', c: 'Hipótesis según nivel de investigación.' },
+      { n: 26, sec: 'Cap. II', c: 'Variables según nivel de investigación.' },
+      { n: 27, sec: 'Cap. II', c: 'Operacionalización completa (dimensión, indicador, tipo, escala, baremo, instrumento).' },
+      { n: 28, sec: 'Cap. II', c: 'Operacionalización de variables de caracterización si aplica.' },
+      { n: 29, sec: 'Cap. III', c: 'Tipo según 4 criterios de Supo (en pasado).' },
+      { n: 30, sec: 'Cap. III', c: 'Enfoque y nivel especificados (sin citar).' },
+      { n: 31, sec: 'Cap. III', c: 'Esquema del diseño y leyenda.' },
+      { n: 32, sec: 'Cap. III', c: 'Población, ubicación, tiempo, cantidad y fuente confiable.' },
+      { n: 33, sec: 'Cap. III', c: 'Criterios de inclusión (≥3), exclusión (≥2), eliminación/reposición si aplica.' },
+      { n: 34, sec: 'Cap. III', c: 'Cantidad de muestra con fórmula según variable (si corresponde).' },
+      { n: 35, sec: 'Cap. III', c: 'Muestra representativa.' },
+      { n: 36, sec: 'Cap. III', c: 'Ámbito y tiempo de ejecución.' },
+      { n: 37, sec: 'Cap. III', c: 'Técnica de recolección ejecutada.' },
+      { n: 38, sec: 'Cap. III', c: 'Validez y confiabilidad de instrumentos (si aplica).' },
+      { n: 39, sec: 'Cap. III', c: 'Argumentación de omisión de validación cuando corresponde.' },
+      { n: 40, sec: 'Cap. III', c: 'Procedimientos de recolección ejecutados (resumidos).' },
+      { n: 41, sec: 'Cap. III', c: 'Análisis estadístico descriptivo según tipo de variables.' },
+      { n: 42, sec: 'Cap. III', c: 'Análisis estadístico inferencial según hipótesis.' },
+      { n: 43, sec: 'Cap. III', c: 'Principios éticos según Código UDH (896-2025-R-CU-UDH) / normas ingeniería.' },
+      { n: 44, sec: 'Cap. III', c: 'Consentimiento informado en estudios prospectivos.' },
+      { n: 45, sec: 'Cap. IV', c: 'Tablas en formato Vancouver, APA o ISO vigentes.' },
+      { n: 46, sec: 'Cap. IV', c: 'Resultados descriptivos según objetivos específicos.' },
+      { n: 47, sec: 'Cap. IV', c: 'Resultados globales de las variables.' },
+      { n: 48, sec: 'Cap. IV', c: 'Resultados inferenciales según hipótesis.' },
+      { n: 49, sec: 'Cap. V', c: 'Describe brevemente resultados en pasado resaltando lo relevante.' },
+      { n: 50, sec: 'Cap. V', c: 'Contrasta resultados significativos (p < 0,05) con teorías.' },
+      { n: 51, sec: 'Cap. V', c: 'Contrasta con estudios que apoyan.' },
+      { n: 52, sec: 'Cap. V', c: 'Contrasta con estudios que contradicen.' },
+      { n: 53, sec: 'Cap. V', c: 'Explica fortalezas del estudio.' },
+      { n: 54, sec: 'Cap. V', c: 'Explica limitaciones del estudio.' },
+      { n: 55, sec: 'Cap. V', c: 'Describe futuros estudios.' },
+      { n: 56, sec: 'Conclusiones', c: 'Responde a cada objetivo planteado.' },
+      { n: 57, sec: 'Recomendaciones', c: 'Objetivas, acordes a resultados, por niveles institucionales.' },
+      { n: 58, sec: 'Referencias', c: 'Mínimo 50% de artículos científicos como referencias.' },
+      { n: 59, sec: 'Anexos', c: 'Matriz de consistencia completa.' },
+      { n: 60, sec: 'Anexos', c: 'Instrumentos de medición post-validación (si aplica).' },
+      { n: 61, sec: 'Anexos', c: 'Solicitud de autorización del trabajo de campo (si aplica).' },
+      { n: 62, sec: 'Anexos', c: 'Documento de respuesta del ámbito (si aplica).' },
+      { n: 63, sec: 'Evidencias', c: 'Instrumentos de medición antes de la validación.' },
+      { n: 64, sec: 'Evidencias', c: 'Constancias de validación de jueces y expertos (si aplica).' },
+      { n: 65, sec: 'Evidencias', c: 'Presenta la base de datos.' },
+      { n: 66, sec: 'Evidencias', c: 'Consentimientos informados en seres humanos.' },
+      { n: 67, sec: 'Evidencias', c: 'Fotos.' }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y EJEMPLOS DE PRUEBA
+    // =========================================================================
+    let docState = {
+      fileName: 'Sin archivo',
+      rawText: '',
+      html: '',
+      headings: [],
+      tables: [],
+      xmlMeta: {},
+      hasItalicP: false,
+      audit: null,
+      rubricaState: {}
     };
 
-    let estadoFilas = [];
+    const SAMPLE_PROYECTO = `PROYECTO DE INVESTIGACIÓN
+Relación entre el nivel de conocimiento y las prácticas de estimulación temprana en madres de niños menores de 36 meses, Huánuco 2025
 
-    document.getElementById("archivo").addEventListener("change", async (e) => {
-      const f = e.target.files?.[0];
-      if (f) document.getElementById("texto").value = await f.text();
-    });
+CAPÍTULO I: PROBLEMA DE INVESTIGACIÓN
+1.1. Descripción del problema
+En el ámbito global, la OMS (2023) reporta que el 25% de niños menores de 5 años presentan riesgo de rezago. En el Perú, MINSA (2024) señala 18,4% y en Huánuco 21,2%.
+1.2. Formulación del problema
+¿Cómo se relaciona el nivel de conocimiento con las prácticas de estimulación temprana en madres de niños menores de 36 meses en Huánuco, 2025?
+1.3. Objetivos
+Objetivo general: Determinar la relación entre el nivel de conocimiento y las prácticas de estimulación temprana...
+1.4. Justificación
+Justificación teórica, práctica, metodológica y social.
+1.5. Limitaciones
+Limitación de acceso, costo y tiempo con sus respectivas soluciones.
+1.6. Viabilidad
+Estudio viable con población mayor a 100 madres, autofinanciado y duración de 10 meses.
 
-    function cargarDemo() {
-      document.getElementById("titulo").value = "Conocimiento y prácticas de estimulación temprana en madres de niños menores de 36 meses, Huánuco 2025";
-      document.getElementById("revisor").value = "Revisor UDH (Demo)";
-      document.getElementById("texto").value = "CAPÍTULO I. Se halló p = 0.042. Se aplicó consentimiento informado según Ley N.º 29733 y matriz de consistencia.";
-      auditarTodo();
+CAPÍTULO II: MARCO TEÓRICO
+2.1. Antecedentes
+Antecedentes internacionales: Rojas et al. (2023)...
+Antecedentes nacionales: Mendoza y Quispe (2022)...
+Antecedentes locales: Huamán (2021)...
+2.2. Bases teóricas y conceptuales
+2.4. Hipótesis y 2.6. Operacionalización de variables.
+
+CAPÍTULO III: METODOLOGÍA
+Tipo observacional, prospectivo, transversal, analítico. Población y muestra. Validación por juicio de expertos y Alfa de Cronbach.
+Aspectos éticos: Principios de autonomía, beneficencia, no maleficencia, justicia, Ley N.º 29733 y consentimiento informado.
+
+CAPÍTULO IV: ASPECTOS ADMINISTRATIVOS
+Cronograma de actividades (Diagrama de Gantt) y presupuesto (recursos humanos, materiales y financieros).
+
+REFERENCIAS BIBLIOGRÁFICAS
+1. OMS. (2023). Desarrollo infantil.
+2. MINSA. (2024). ENDES.
+3. Rojas, M. et al. (2023). Estimulación temprana. Journal of Health, 12(2), 45-58.
+4. Mendoza, L., & Quispe, A. (2022). Conocimiento materno. Revista Peruana, 8(1), 12-20.
+5. Huamán, R. (2021). Prácticas en Huánuco. UDH, 5(1), 1-9.`;
+
+    const SAMPLE_INFORME = `INFORME FINAL DE TESIS
+Seguimiento del control CRED y desarrollo infantil temprano en el Centro de Salud Castillo Grande, Leoncio Prado, Huánuco 2025 y su impacto en la adherencia materna de lactantes menores de 24 meses en el periodo evaluado
+
+RESUMEN
+Objetivo: Determinar la relación entre el seguimiento CRED y el desarrollo infantil. Métodos: Estudio cuantitativo, observacional, transversal. Resultados: Se encontró p = 0.032 y prevalencia de 0.45. Conclusión: Se contrastó la hipótesis. Palabras clave: desarrollo infantil; lactante; atención primaria; salud materno-infantil; seguimiento.
+
+CAPÍTULO I - IV
+Problema, marco teórico, metodología y consentimiento informado bajo Ley N.º 29733.
+
+CAPÍTULO IV: RESULTADOS
+En la Tabla 1 se observó p = 0.032 y media de 14.5.
+
+CAPÍTULO V: DISCUSIÓN, CONCLUSIONES Y RECOMENDACIONES
+Discusión con contraste de estudios, conclusiones y recomendaciones.
+
+REFERENCIAS BIBLIOGRÁFICAS
+Smith, J. (2024). Early childhood. DOI: 10.1000/abc.
+López, M. (2023). CRED adherence. PubMed 12345.
+Torres, R. (2022). Libro de pediatría.`;
+
+    // =========================================================================
+    // 3. UTILIDADES UI
+    // =========================================================================
+    function toast(msg, ok = true) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastDot').className = 'h-2.5 w-2.5 rounded-full shrink-0 ' + (ok ? 'bg-emerald-400' : 'bg-rose-400');
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function renderChecklist() {
-      const tipo = document.getElementById("docTipo").value;
-      const base = GUIA_CATALOGO[tipo];
-      const titulo = document.getElementById("titulo").value.trim();
-      const texto = document.getElementById("texto").value.trim();
-      const palabrasTit = titulo ? titulo.split(/\s+/).length : 0;
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-      estadoFilas = base.map((item, i) => {
-        let ok = true;
-        let obs = "Revisión manual pendiente de contraste con el documento.";
-        if (i === 0 && tipo === "proyecto") {
-          ok = palabrasTit > 0 && palabrasTit <= 20;
-          obs = `Palabras en título: ${palabrasTit} (límite 20).`;
-        } else if (item.sec.includes("Resultados")) {
-          const hayPunto = /\b\d+\.\d+\b/.test(texto);
-          ok = !hayPunto;
-          obs = hayPunto ? "Se detectaron decimales con punto (.) en el texto." : "Sin puntos decimales evidentes en el extracto.";
-        } else if (item.sec.includes("Ética") || item.req.includes("29733")) {
-          const hayEtica = /29733|consentimiento|bio[eé]tic|beneficencia/i.test(texto);
-          ok = hayEtica;
-          obs = hayEtica ? "Menciona normativa/consentimiento." : "No se evidencia mención a Ley N.º 29733 o consentimiento.";
+    // =========================================================================
+    // 4. CARGA REAL DE .DOCX (MAMMOTH.JS + JSZIP XML METADATA)
+    // =========================================================================
+    async function handleFile(file) {
+      if (!file) return;
+      docState.fileName = file.name;
+      document.getElementById('fileMeta').textContent = `Archivo: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+
+      const lower = file.name.toLowerCase();
+      if (lower.endsWith('.docx')) {
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+
+          // 4a. Extraer metadatos XML internos con JSZip
+          const xmlMeta = { title: '', creator: '', subject: '', created: '', modified: '', revision: '', pages: '' };
+          try {
+            const zip = await JSZip.loadAsync(arrayBuffer);
+            const coreXml = await zip.file('docProps/core.xml')?.async('string');
+            const appXml = await zip.file('docProps/app.xml')?.async('string');
+            const pickTag = (xml, tag) => {
+              if (!xml) return '';
+              const m = xml.match(new RegExp(`<(?:[a-z0-9]+:)?${tag}[^>]*>([^<]+)<`, 'i'));
+              return m ? m[1].trim() : '';
+            };
+            xmlMeta.title = pickTag(coreXml, 'title');
+            xmlMeta.creator = pickTag(coreXml, 'creator');
+            xmlMeta.subject = pickTag(coreXml, 'subject');
+            xmlMeta.created = pickTag(coreXml, 'created');
+            xmlMeta.modified = pickTag(coreXml, 'modified');
+            xmlMeta.revision = pickTag(coreXml, 'revision');
+            xmlMeta.pages = pickTag(appXml, 'Pages');
+          } catch (xmlErr) {
+            console.warn('No se pudieron leer metadatos XML:', xmlErr);
+          }
+          docState.xmlMeta = xmlMeta;
+          document.getElementById('xmlMetaBox').textContent =
+            `XML: autor="${xmlMeta.creator || 'N/D'}" · rev=${xmlMeta.revision || 'N/D'} · págs=${xmlMeta.pages || 'N/D'}`;
+
+          // 4b. Extraer texto y HTML con mammoth.js
+          const [rawRes, htmlRes] = await Promise.all([
+            mammoth.extractRawText({ arrayBuffer }),
+            mammoth.convertToHtml({ arrayBuffer })
+          ]);
+
+          docState.rawText = rawRes.value || '';
+          docState.html = htmlRes.value || '';
+
+          // Detectar encabezados, tablas y "p =" en cursiva
+          const parser = new DOMParser();
+          const dom = parser.parseFromString(docState.html, 'text/html');
+          docState.headings = [...dom.querySelectorAll('h1,h2,h3,h4')].map(h => `${h.tagName}: ${h.textContent.trim()}`);
+          docState.tables = [...dom.querySelectorAll('table')].map((tbl, idx) => {
+            const rows = [...tbl.querySelectorAll('tr')].slice(0, 4).map(tr =>
+              [...tr.querySelectorAll('th,td')].map(td => td.textContent.trim()).join(' | ')
+            );
+            return `Tabla ${idx + 1}: ${rows.join(' // ')}`;
+          });
+          docState.hasItalicP = [...dom.querySelectorAll('em,i')].some(el => /\bp\s*=/i.test(el.textContent));
+
+          // Autodetectar título si el input está vacío
+          const inpTitulo = document.getElementById('inpTitulo');
+          if (!inpTitulo.value.trim()) {
+            const lines = docState.rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const candidate = xmlMeta.title || lines.find(l => l.length > 25 && !/UNIVERSIDAD DE HUÁNUCO|FACULTAD|CAPÍTULO/i.test(l)) || '';
+            inpTitulo.value = candidate.slice(0, 220);
+          }
+
+          document.getElementById('txtContenido').value = docState.rawText;
+          toast(`Word "${file.name}" procesado con mammoth.js y JSZip`);
+          runAudit();
+        } catch (err) {
+          console.error(err);
+          toast('Error al leer el .docx. Verifica que no esté corrupto.', false);
         }
-        return { ...item, ok, obs, solEdit: item.sol };
+      } else {
+        const text = await file.text();
+        docState.rawText = text;
+        docState.html = '';
+        docState.headings = text.split(/\r?\n/).filter(l => /^(cap[íi]tulo|anexo|#+\s)/i.test(l.trim())).slice(0, 25);
+        docState.tables = [];
+        docState.hasItalicP = false;
+        document.getElementById('txtContenido').value = text;
+        document.getElementById('xmlMetaBox').textContent = 'XML: archivo de texto plano (sin XML de Word)';
+        toast(`Archivo "${file.name}" cargado`);
+        runAudit();
+      }
+    }
+
+    // =========================================================================
+    // 5. MOTOR DE AUDITORÍA TÉCNICA Y POR CAPÍTULOS
+    // =========================================================================
+    function extractTitle(text) {
+      const manual = document.getElementById('inpTitulo').value.trim();
+      if (manual) return manual;
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      return lines.find(l => l.length > 20 && !/^(proyecto de investigaci[óo]n|informe final|cap[íi]tulo)/i.test(l)) || '';
+    }
+
+    function runAudit() {
+      const modalidad = document.getElementById('selModalidad').value;
+      const estilo = document.getElementById('selEstilo').value;
+      const nivel = document.getElementById('selNivel').value;
+      const text = document.getElementById('txtContenido').value || '';
+      const titulo = extractTitle(text);
+
+      const words = text.trim() ? text.trim().split(/\s+/) : [];
+      const titleWords = titulo.trim() ? titulo.trim().split(/\s+/).filter(Boolean) : [];
+      const titleWordCount = titleWords.length;
+
+      // Estadísticas y patrones
+      const dotDecimals = [...text.matchAll(/\b\d+\.\d+\b/g)].map(m => m[0]);
+      const commaDecimals = [...text.matchAll(/\b\d+,\d+\b/g)].map(m => m[0]);
+      const pMatches = [...text.matchAll(/\bp\s*=\s*0[.,]\d+/gi)].map(m => m[0]);
+      const hasQuestions = /\?/.test(text) || /formulaci[óo]n del problema/i.test(text);
+      const hasObjectives = /objetivo general|objetivos espec[íi]ficos/i.test(text);
+
+      // Referencias estimadas
+      const refSectionMatch = text.match(/referencias(?:\s+bibliogr[áa]ficas)?[\s\S]*$/i);
+      const refBlock = refSectionMatch ? refSectionMatch[0] : '';
+      const refLines = refBlock.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 15 && !/^referencias/i.test(l));
+      const refCount = Math.max(refLines.length, (text.match(/https?:\/\/|doi\.org|10\.\d{4,9}\//gi) || []).length);
+      const articleHits = (refBlock.match(/\b(vol\.|núm\.|pp\.|doi|issn|pubmed|scopus|journal|revista|redalyc|scielo)\b/gi) || []).length;
+      const articlePct = refCount > 0 ? Math.min(100, Math.round((articleHits / refCount) * 100)) : 0;
+
+      // Antecedentes y antigüedad
+      const hasIntl = /antecedentes?\s+internacional|nivel\s+mundial/i.test(text);
+      const hasNat = /antecedentes?\s+nacional/i.test(text);
+      const hasLocal = /antecedentes?\s+(locales?|regionales?)/i.test(text);
+      const years = [...text.matchAll(/\b(19|20)\d{2}\b/g)].map(m => parseInt(m[0], 10));
+      const currentYear = 2026;
+      const oldAntecedentes = years.filter(y => y >= 2000 && (currentYear - y) > 5);
+
+      // Elementos normativos
+      const hasConsent = /consentimiento informado/i.test(text);
+      const hasLey29733 = /29733|protecci[óo]n de datos personales/i.test(text);
+      const hasFiner = /finer|factible|novedoso/i.test(text);
+      const hasGantt = /gantt|cronograma/i.test(text);
+      const hasPresupuesto = /presupuesto|recursos financieros/i.test(text);
+
+      // Resumen <= 250 palabras en informe
+      const resumenMatch = text.match(/resumen[\s\S]{0,2200}(?=palabras clave|abstract|introducci[óo]n|cap[íi]tulo|$)/i);
+      const resumenWords = resumenMatch ? resumenMatch[0].replace(/^resumen\s*/i, '').trim().split(/\s+/).filter(Boolean).length : 0;
+
+      const techChecks = [
+        {
+          id: 'title_len',
+          title: 'Palabras del título (≤ 20)',
+          status: titleWordCount > 0 && titleWordCount <= 20 ? 'ok' : (titleWordCount === 0 ? 'fail' : 'obs'),
+          value: `${titleWordCount} palabras`,
+          detail: titleWordCount <= 20 ? 'Dentro del límite de la Guía UDH.' : 'Excede las 20 palabras permitidas (sin contar institución/tiempo).',
+          fix: 'Sintetice variable(s), unidad de estudio, lugar genérico y año hasta ≤ 20 palabras.'
+        },
+        {
+          id: 'preg_obj',
+          title: 'Preguntas y Objetivos',
+          status: hasQuestions && hasObjectives ? 'ok' : 'obs',
+          value: `Preg: ${hasQuestions ? 'Sí' : 'No'} · Obj: ${hasObjectives ? 'Sí' : 'No'}`,
+          detail: 'Verifica presencia de formulación de problema interrogativo y objetivos general/específicos.',
+          fix: 'Incluya problema general/específicos con adverbios interrogativos y objetivos en infinitivo.'
+        },
+        {
+          id: 'decimals',
+          title: 'Coma decimal vs. Punto decimal',
+          status: dotDecimals.length === 0 ? 'ok' : 'fail',
+          value: `${commaDecimals.length} coma / ${dotDecimals.length} punto`,
+          detail: dotDecimals.length ? `Detectados: ${dotDecimals.slice(0, 6).join(', ')}` : 'Cumple Ley N.º 23560 (coma decimal).',
+          fix: 'Reemplace el punto decimal por coma (,) en cifras estadísticas y porcentajes.'
+        },
+        {
+          id: 'p_val',
+          title: 'Expresión "p =" y cursiva XML',
+          status: pMatches.length === 0 ? 'obs' : (docState.hasItalicP ? 'ok' : 'obs'),
+          value: `${pMatches.length} hallazgos · Cursiva: ${docState.hasItalicP ? 'Sí' : 'No detectada'}`,
+          detail: pMatches.length ? `Ejemplos: ${pMatches.slice(0, 4).join(', ')}` : 'No se detectaron valores p explícitos.',
+          fix: 'Escriba p en cursiva (p = 0,035) con coma decimal según APA 7.ª / Vancouver.'
+        },
+        {
+          id: 'refs',
+          title: modalidad === 'proyecto' ? 'Referencias (≥ 25 en Proyecto)' : 'Artículos científicos (≥ 50% Informe)',
+          status: modalidad === 'proyecto'
+            ? (refCount >= 25 ? 'ok' : 'obs')
+            : (articlePct >= 50 && refCount >= 10 ? 'ok' : 'obs'),
+          value: `${refCount} refs · ~${articlePct}% artículos`,
+          detail: modalidad === 'proyecto'
+            ? 'La guía exige mínimo 25 referencias en el proyecto.'
+            : 'El informe final exige mínimo 50% de artículos científicos.',
+          fix: 'Amplíe referencias verificables y priorice artículos en revistas indexadas.'
+        },
+        {
+          id: 'antecedentes',
+          title: 'Antecedentes (Int/Nac/Loc y ≤ 5 años)',
+          status: (hasIntl || hasNat || hasLocal) && oldAntecedentes.length < 15 ? 'ok' : 'obs',
+          value: `I:${hasIntl ? '✓' : '·'} N:${hasNat ? '✓' : '·'} L:${hasLocal ? '✓' : '·'}`,
+          detail: `Años >5 años detectados en texto: ${oldAntecedentes.length} (revisar si corresponden a teorías).`,
+          fix: 'Consigne 6–9 antecedentes (internacionales, nacionales y locales) vigentes ≤ 5 años.'
+        },
+        {
+          id: 'etica',
+          title: 'Consentimiento / Ley 29733 / FINER',
+          status: hasConsent && hasLey29733 ? 'ok' : (hasConsent || hasLey29733 ? 'obs' : 'fail'),
+          value: `Cons:${hasConsent ? '✓' : '✗'} · 29733:${hasLey29733 ? '✓' : '✗'} · FINER:${hasFiner ? '✓' : '·'}`,
+          detail: 'Verifica bioética, Ley de Protección de Datos Personales N.º 29733 y criterios FINER.',
+          fix: 'Incorpore autonomía, beneficencia, no maleficencia, justicia, Ley N.º 29733 y consentimiento.'
+        },
+        {
+          id: 'admin',
+          title: 'Gantt y Presupuesto',
+          status: hasGantt && hasPresupuesto ? 'ok' : 'obs',
+          value: `Gantt:${hasGantt ? '✓' : '✗'} · Presup:${hasPresupuesto ? '✓' : '✗'}`,
+          detail: 'Revisa cronograma por etapas y presupuesto (RR. HH., materiales, financieros).',
+          fix: 'Agregue Diagrama de Gantt y presupuesto desglosado.'
+        },
+        {
+          id: 'resumen',
+          title: 'Resumen ≤ 250 palabras (Informe)',
+          status: modalidad === 'informe' ? (resumenWords > 0 && resumenWords <= 250 ? 'ok' : 'obs') : 'ok',
+          value: modalidad === 'informe' ? `${resumenWords} palabras` : 'Aplica en Informe',
+          detail: 'Estructura: Objetivo, Métodos, Resultados, Conclusión y 5–10 palabras clave DeCS/MeSH.',
+          fix: 'Ajuste el resumen a ≤ 250 palabras con descriptores DeCS/MeSH.'
+        }
+      ];
+
+      // Capítulos
+      const chapters = [
+        { name: 'Título y Portada', regex: /t[íi]tulo|universidad de hu[áa]nuco/i, note: `${titleWordCount} palabras en título · Estilo ${estilo} · Nivel ${nivel}` },
+        { name: 'Cap. I: Problema', regex: /descripci[óo]n del problema|formulaci[óo]n del problema|justificaci[óo]n/i, note: 'Magnitud, causas, consecuencias, preguntas, objetivos, limitaciones y viabilidad.' },
+        { name: 'Cap. II: Marco Teórico', regex: /antecedentes|bases te[óo]ricas|operacionalizaci[óo]n/i, note: 'Antecedentes (6–9), teorías, hipótesis, variables y cuadro horizontal.' },
+        { name: 'Cap. III: Metodología', regex: /metodolog[íi]a|poblaci[óo]n y muestra|[ée]ticos/i, note: 'Tipo (Supo), diseño, muestra (censo ≤ 300), validación y ética.' },
+        { name: 'Cap. IV: Aspectos Administrativos', regex: /cronograma|gantt|presupuesto/i, note: 'Diagrama de Gantt y presupuesto por recursos humanos, materiales y financieros.' },
+        { name: 'Cap. V: Resultados, Discusión y Conclusiones', regex: /resultados|discusi[óo]n|conclusiones|recomendaciones/i, note: 'Tablas/figuras, contraste (≥3 coinciden/discrepan), conclusiones por objetivo.' },
+        { name: 'Referencias y Anexos', regex: /referencias|anexos|matriz de consistencia/i, note: `Estimación: ${refCount} referencias · Carpeta de evidencias en Informe Final.` }
+      ].map(ch => {
+        const found = ch.regex.test(text);
+        return { ...ch, status: found ? 'ok' : (modalidad === 'proyecto' && ch.name.includes('Cap. V') ? 'obs' : 'fail') };
       });
 
-      const okCount = estadoFilas.filter(r => r.ok).length;
-      const failCount = estadoFilas.length - okCount;
-      document.getElementById("panelAuditoria").style.display = "block";
-      document.getElementById("kTotal").textContent = estadoFilas.length;
-      document.getElementById("kOk").textContent = okCount;
-      document.getElementById("kFail").textContent = failCount;
-      document.getElementById("kTit").textContent = palabrasTit;
-      document.getElementById("dictamenTexto").textContent =
-        failCount > 0
-          ? "DICTAMEN: NO APROBADO HASTA EL LEVANTAMIENTO DE OBSERVACIONES"
-          : "DICTAMEN: APROBADO (sujeto a verificación final de anexos y evidencias)";
+      // Conteos globales
+      const okCount = techChecks.filter(t => t.status === 'ok').length;
+      const obsCount = techChecks.filter(t => t.status === 'obs').length;
+      const failCount = techChecks.filter(t => t.status === 'fail').length;
+      const score = techChecks.length ? Math.round((okCount / techChecks.length) * 100) : 0;
 
-      document.getElementById("tbody").innerHTML = estadoFilas.map((r, idx) => `
-        <tr>
-          <td><strong>${r.sec}</strong></td>
-          <td>${r.req}</td>
-          <td>
-            <select onchange="toggleEstado(${idx}, this.value)">
-              <option value="fail" ${!r.ok ? "selected" : ""}>No cumple</option>
-              <option value="ok" ${r.ok ? "selected" : ""}>Sí cumple</option>
-            </select>
-            <div style="margin-top:4px;"><span class="badge ${r.ok ? "ok" : "fail"}">${r.ok ? "Cumple" : "Observado"}</span></div>
-          </td>
-          <td>${r.obs}</td>
-          <td><textarea rows="3" onchange="estadoFilas[${idx}].solEdit = this.value">${r.solEdit}</textarea></td>
-        </tr>
-      `).join("");
+      docState.audit = {
+        timestamp: new Date().toISOString(),
+        modalidad,
+        estilo,
+        nivel,
+        titulo,
+        revisor: document.getElementById('inpRevisor').value.trim(),
+        fileName: docState.fileName,
+        wordCount: words.length,
+        tableCount: docState.tables.length,
+        score,
+        counts: { ok: okCount, obs: obsCount, fail: failCount },
+        techChecks,
+        chapters
+      };
+
+      document.getElementById('docStats').textContent = `${words.length} palabras · ${docState.tables.length} tablas`;
+      renderAll();
     }
 
-    function toggleEstado(idx, val) {
-      estadoFilas[idx].ok = val === "ok";
-      renderContadores();
+    // =========================================================================
+    // 6. RENDERIZADO DE UI Y RÚBRICAS
+    // =========================================================================
+    function statusBadge(st) {
+      if (st === 'ok') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Cumple</span>';
+      if (st === 'obs') return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Observación</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">No cumple</span>';
     }
 
-    function renderContadores() {
-      const okCount = estadoFilas.filter(r => r.ok).length;
-      const failCount = estadoFilas.length - okCount;
-      document.getElementById("kOk").textContent = okCount;
-      document.getElementById("kFail").textContent = failCount;
-      document.getElementById("dictamenTexto").textContent =
-        failCount > 0
-          ? "DICTAMEN: NO APROBADO HASTA EL LEVANTAMIENTO DE OBSERVACIONES"
-          : "DICTAMEN: APROBADO (sujeto a verificación final de anexos y evidencias)";
+    function renderAll() {
+      const a = docState.audit;
+      if (!a) return;
+
+      // Semáforo
+      const badge = document.getElementById('semaforoBadge');
+      const pill = document.getElementById('dictamenPill');
+      const bar = document.getElementById('progressBar');
+      document.getElementById('scoreNum').textContent = `${a.score}%`;
+      document.getElementById('kpiOk').textContent = a.counts.ok;
+      document.getElementById('kpiObs').textContent = a.counts.obs;
+      document.getElementById('kpiFail').textContent = a.counts.fail;
+      bar.style.width = `${a.score}%`;
+
+      if (a.score >= 80 && a.counts.fail === 0) {
+        badge.className = 'h-16 w-16 rounded-2xl bg-emerald-600 text-white flex flex-col items-center justify-center shrink-0 shadow';
+        pill.className = 'text-xs font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-900';
+        pill.textContent = 'APROBADO (verificar anexos)';
+        bar.className = 'h-full bg-emerald-600 transition-all duration-500';
+      } else if (a.score >= 50) {
+        badge.className = 'h-16 w-16 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center shrink-0 shadow';
+        pill.className = 'text-xs font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        pill.textContent = 'NO APROBADO HASTA EL LEVANTAMIENTO DE OBSERVACIONES';
+        bar.className = 'h-full bg-amber-500 transition-all duration-500';
+      } else {
+        badge.className = 'h-16 w-16 rounded-2xl bg-rose-600 text-white flex flex-col items-center justify-center shrink-0 shadow';
+        pill.className = 'text-xs font-bold px-3 py-0.5 rounded-full bg-rose-100 text-rose-900';
+        pill.textContent = 'OBSERVACIONES CRÍTICAS';
+        bar.className = 'h-full bg-rose-600 transition-all duration-500';
+      }
+
+      document.getElementById('dictamenDesc').textContent =
+        `Documento: ${a.fileName} · ${a.wordCount} palabras · Estilo ${a.estilo} · Nivel ${a.nivel}.`;
+
+      // Hallazgos
+      document.getElementById('hallazgosList').innerHTML = a.techChecks.map(t => `
+        <div class="rounded-xl border border-slate-200 p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-bold text-slate-900">${escapeHtml(t.title)}</span>
+              ${statusBadge(t.status)}
+              <span class="text-[11px] font-mono text-slate-500">${escapeHtml(t.value)}</span>
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(t.detail)}</p>
+            <p class="text-xs text-udh-900 font-medium">Solución: ${escapeHtml(t.fix)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Encabezados y tablas
+      document.getElementById('headingsList').innerHTML = docState.headings.length
+        ? docState.headings.map(h => `<div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 font-mono">${escapeHtml(h)}</div>`).join('')
+        : '<p class="text-slate-400">No se detectaron encabezados XML/Markdown.</p>';
+
+      document.getElementById('tablesPreview').innerHTML = docState.tables.length
+        ? docState.tables.map(t => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200">${escapeHtml(t)}</div>`).join('')
+        : '<p class="text-slate-400">Sin tablas detectadas en el .docx.</p>';
+
+      // Capítulos
+      document.getElementById('capitulosGrid').innerHTML = a.chapters.map(ch => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-udh-950">${escapeHtml(ch.name)}</h4>
+            ${statusBadge(ch.status)}
+          </div>
+          <p class="text-xs text-slate-600">${escapeHtml(ch.note)}</p>
+        </div>
+      `).join('');
+
+      // Técnicas
+      document.getElementById('tecnicasGrid').innerHTML = a.techChecks.map(t => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-slate-900">${escapeHtml(t.title)}</h4>
+            ${statusBadge(t.status)}
+          </div>
+          <div class="text-xs font-mono font-semibold text-udh-800">${escapeHtml(t.value)}</div>
+          <p class="text-xs text-slate-600">${escapeHtml(t.detail)}</p>
+          <p class="text-xs text-slate-500 border-t border-slate-100 pt-2">${escapeHtml(t.fix)}</p>
+        </div>
+      `).join('');
+
+      renderRubrica();
     }
 
-    function auditarTodo() { renderChecklist(); }
+    function getActiveRubrica() {
+      return document.getElementById('selModalidad').value === 'proyecto' ? RUBRICA_1_PROYECTO : RUBRICA_2_INFORME;
+    }
 
-    function exportarWord() {
-      if (!estadoFilas.length) renderChecklist();
-      const titulo = document.getElementById("titulo").value || "Sin título";
-      const revisor = document.getElementById("revisor").value || "No consignado";
-      const estilo = document.getElementById("estilo").value;
-      const nivel = document.getElementById("nivel").value;
-      const tipo = document.getElementById("docTipo").options[document.getElementById("docTipo").selectedIndex].text;
+    function renderRubrica() {
+      const mod = document.getElementById('selModalidad').value;
+      const list = getActiveRubrica();
+      document.getElementById('rubricaTitle').textContent = mod === 'proyecto'
+        ? 'Rúbrica N.º 1 — Revisión de Proyecto de Investigación (48 criterios + anexos)'
+        : 'Rúbrica N.º 2 — Revisión de Informe Final de Tesis (67 criterios + carpeta de evidencias)';
 
-      const filasHtml = estadoFilas.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${r.sec}</td>
-          <td>${r.req}</td>
-          <td>${r.ok ? "Sí cumple" : "No cumple"}</td>
-          <td>${r.obs}</td>
-          <td>${r.solEdit}</td>
-        </tr>`).join("");
+      const keyPrefix = `${mod}_`;
+      document.getElementById('rubricaBody').innerHTML = list.map(item => {
+        const key = keyPrefix + item.n;
+        const entry = docState.rubricaState[key] || { status: '', note: '' };
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="p-2.5 font-mono font-bold text-udh-900">${item.n}</td>
+            <td class="p-2.5 font-semibold text-slate-700">${escapeHtml(item.sec)}</td>
+            <td class="p-2.5 text-slate-800">${escapeHtml(item.c)}</td>
+            <td class="p-2.5">
+              <select onchange="setRubricaStatus('${key}', this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold">
+                <option value="" ${entry.status === '' ? 'selected' : ''}>— Seleccionar —</option>
+                <option value="cumple" ${entry.status === 'cumple' ? 'selected' : ''}>Cumple</option>
+                <option value="observacion" ${entry.status === 'observacion' ? 'selected' : ''}>Observación</option>
+                <option value="no_cumple" ${entry.status === 'no_cumple' ? 'selected' : ''}>No cumple</option>
+              </select>
+            </td>
+            <td class="p-2.5">
+              <input type="text" value="${escapeHtml(entry.note)}" onchange="setRubricaNote('${key}', this.value)" placeholder="Observación o acción..." class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
 
-      const html = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:w="urn:schemas-microsoft-com:office:word"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="utf-8"><title>Observaciones UDH</title></head>
-        <body>
-          <h1>Formato de Observaciones y Levantamiento — UDH (GEPIYT-VRI-001)</h1>
-          <p><strong>Documento:</strong> ${tipo} | <strong>Nivel:</strong> ${nivel} | <strong>Estilo:</strong> ${estilo}</p>
-          <p><strong>Título:</strong> ${titulo}</p>
-          <p><strong>Revisor:</strong> ${revisor}</p>
-          <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Calibri,Arial,sans-serif;font-size:10pt;">
-            <tr style="background:#e2e8f0;">
-              <th>N.º</th><th>Sección</th><th>Criterio UDH</th><th>Cumple</th><th>Observación</th><th>Solución / Levantamiento</th>
-            </tr>
-            ${filasHtml}
-          </table>
-        </body></html>`;
+    window.setRubricaStatus = (key, val) => {
+      docState.rubricaState[key] = { ...(docState.rubricaState[key] || { note: '' }), status: val };
+    };
+    window.setRubricaNote = (key, val) => {
+      docState.rubricaState[key] = { ...(docState.rubricaState[key] || { status: '' }), note: val };
+    };
 
-      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+    function syncRubricaWithAudit() {
+      const mod = document.getElementById('selModalidad').value;
+      const list = getActiveRubrica();
+      const a = docState.audit;
+      if (!a) return;
+
+      const titleFail = a.techChecks.find(t => t.id === 'title_len')?.status !== 'ok';
+      const decFail = a.techChecks.find(t => t.id === 'decimals')?.status === 'fail';
+      const ethFail = a.techChecks.find(t => t.id === 'etica')?.status === 'fail';
+
+      list.forEach(item => {
+        const key = `${mod}_${item.n}`;
+        let st = 'cumple';
+        let note = '';
+        if (item.n === 3 && titleFail) { st = 'no_cumple'; note = 'Revisar extensión ≤ 20 palabras.'; }
+        if (item.sec === 'Cap. IV' && decFail) { st = 'observacion'; note = 'Verificar coma decimal (Ley 23560).'; }
+        if (/ética|consentimiento/i.test(item.c) && ethFail) { st = 'no_cumple'; note = 'Incluir Ley 29733 y consentimiento.'; }
+        docState.rubricaState[key] = { status: st, note };
+      });
+      renderRubrica();
+      toast('Rúbrica sincronizada con los hallazgos automáticos');
+    }
+
+    // =========================================================================
+    // 7. EXPORTACIONES (PDF/IMPRIMIR, JSON, CSV, HTML)
+    // =========================================================================
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
+      const a = document.createElement('a');
       a.href = url;
-      a.download = "Observaciones_UDH_GEPIYT-VRI-001.doc";
+      a.download = filename;
       a.click();
       URL.revokeObjectURL(url);
     }
+
+    document.getElementById('btnPrintPdf').addEventListener('click', () => window.print());
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      if (!docState.audit) runAudit();
+      const payload = { ...docState.audit, rubricaState: docState.rubricaState };
+      downloadBlob(JSON.stringify(payload, null, 2), 'auditoria_udh_gepiyt_vri_001.json', 'application/json');
+      toast('Reporte JSON exportado');
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      if (!docState.audit) runAudit();
+      const rows = [['Numero', 'Seccion', 'Criterio', 'Estado', 'Observacion_Nota']];
+      const mod = document.getElementById('selModalidad').value;
+      getActiveRubrica().forEach(item => {
+        const st = docState.rubricaState[`${mod}_${item.n}`] || { status: '', note: '' };
+        rows.push([item.n, item.sec, item.c, st.status, st.note]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadBlob('\ufeff' + csv, 'rubrica_udh_gepiyt_vri_001.csv', 'text/csv;charset=utf-8;');
+      toast('Rúbrica CSV exportada');
+    });
+
+    document.getElementById('btnExportHtml').addEventListener('click', () => {
+      if (!docState.audit) runAudit();
+      const a = docState.audit;
+      const mod = document.getElementById('selModalidad').value;
+      const rowsHtml = getActiveRubrica().map(item => {
+        const st = docState.rubricaState[`${mod}_${item.n}`] || { status: 'sin marcar', note: '' };
+        return `<tr><td>${item.n}</td><td>${escapeHtml(item.sec)}</td><td>${escapeHtml(item.c)}</td><td>${escapeHtml(st.status || 'sin marcar')}</td><td>${escapeHtml(st.note)}</td></tr>`;
+      }).join('');
+      const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Reporte UDH</title>
+        <style>body{font-family:Arial,sans-serif;margin:24px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left}th{background:#064e3b;color:#fff}</style></head>
+        <body><h1>Reporte de Auditoría — Revisor UDH (GEPIYT-VRI-001)</h1>
+        <p><b>Archivo:</b> ${escapeHtml(a.fileName)} | <b>Puntuación:</b> ${a.score}% | <b>Estilo:</b> ${escapeHtml(a.estilo)} | <b>Nivel:</b> ${escapeHtml(a.nivel)}</p>
+        <p><b>Título:</b> ${escapeHtml(a.titulo)}</p>
+        <table><thead><tr><th>N.º</th><th>Sección</th><th>Criterio</th><th>Estado</th><th>Observación / Solución</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+      downloadBlob(html, 'reporte_udh_gepiyt_vri_001.html', 'text/html;charset=utf-8;');
+      toast('Reporte HTML descargado');
+    });
+
+    // =========================================================================
+    // 8. EVENTOS Y ARRANQUE
+    // =========================================================================
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-active'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drop-active');
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+    document.getElementById('btnAuditar').addEventListener('click', () => { runAudit(); toast('Auditoría completa ejecutada'); });
+    document.getElementById('btnAutoRubrica').addEventListener('click', syncRubricaWithAudit);
+    document.getElementById('btnResetRubrica').addEventListener('click', () => {
+      docState.rubricaState = {};
+      renderRubrica();
+      toast('Marcas de rúbrica limpiadas');
+    });
+
+    document.getElementById('btnSampleProyecto').addEventListener('click', () => {
+      document.getElementById('selModalidad').value = 'proyecto';
+      document.getElementById('inpTitulo').value = 'Relación entre el nivel de conocimiento y las prácticas de estimulación temprana en madres de niños menores de 36 meses, Huánuco 2025';
+      document.getElementById('txtContenido').value = SAMPLE_PROYECTO;
+      docState.fileName = 'ejemplo_proyecto_udh.docx';
+      runAudit();
+      toast('Ejemplo de Proyecto de Investigación cargado');
+    });
+
+    document.getElementById('btnSampleInforme').addEventListener('click', () => {
+      document.getElementById('selModalidad').value = 'informe';
+      document.getElementById('inpTitulo').value = 'Seguimiento del control CRED y desarrollo infantil temprano en el Centro de Salud Castillo Grande, Leoncio Prado, Huánuco 2025 y su impacto en la adherencia materna de lactantes menores de 24 meses en el periodo evaluado';
+      document.getElementById('txtContenido').value = SAMPLE_INFORME;
+      docState.fileName = 'ejemplo_informe_udh.docx';
+      runAudit();
+      toast('Ejemplo de Informe Final cargado');
+    });
+
+    document.getElementById('selModalidad').addEventListener('change', runAudit);
+
+    // Pestañas
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition';
+        });
+        btn.className = 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-udh-800 text-white transition';
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
+      });
+    });
+
+    window.addEventListener('load', () => {
+      document.getElementById('btnSampleProyecto').click();
+    });
   </script>
 </body>
 </html>
