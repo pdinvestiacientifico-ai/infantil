@@ -1,151 +1,282 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HOMENAJE</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
-            margin: 0;
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-        }
-
-        h1 {
-            color: #333;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .instrucciones {
-            background-color: #ffffff;
-            padding: 15px 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-            text-align: center;
-        }
-
-        .tecla {
-            background-color: #e0e0e0;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-weight: bold;
-            border: 1px solid #ccc;
-        }
-
-        .escenario {
-            width: 320px;
-            height: 380px;
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s ease;
-        }
-
-        .avatar {
-            font-size: 100px;
-            line-height: 1;
-            margin-bottom: 20px;
-            user-select: none;
-            transition: transform 0.2s ease;
-        }
-
-        .mensaje {
-            font-size: 22px;
-            font-weight: bold;
-            color: #555;
-            text-align: center;
-            padding: 0 10px;
-        }
-
-        /* Estilos para el estado Molesto (Tecla M) */
-        .molesto {
-            border: 4px solid #e74c3c;
-            background-color: #fdf2f2;
-        }
-        .molesto .avatar {
-            animation: temblor 0.2s infinite;
-        }
-        .molesto .mensaje {
-            color: #c0392b;
-        }
-
-        /* Estilos para el estado Feliz (Tecla N) */
-        .feliz {
-            border: 4px solid #2ecc71;
-            background-color: #f0fff4;
-        }
-        .feliz .avatar {
-            animation: salto 0.5s ease infinite alternate;
-        }
-        .feliz .mensaje {
-            color: #27ae60;
-        }
-
-        /* Animaciones */
-        @keyframes temblor {
-            0% { transform: translate(1px, 1px) rotate(0deg); }
-            20% { transform: translate(-2px, 0px) rotate(-2deg); }
-            40% { transform: translate(2px, -1px) rotate(2deg); }
-            60% { transform: translate(-1px, 2px) rotate(0deg); }
-            80% { transform: translate(1px, -2px) rotate(1deg); }
-            100% { transform: translate(1px, 1px) rotate(0deg); }
-        }
-
-        @keyframes salto {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(-15px); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditor Integral UDH — GEPIYT-VRI-001 (2025)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #fff; --ink: #0f172a; --muted: #475569;
+      --primary: #0f4c81; --ok-bg: #dcfce7; --ok-ink: #166534;
+      --warn-bg: #fee2e2; --warn-ink: #991b1b; --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 20px; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    h1 { margin: 0 0 4px; color: var(--primary); font-size: 1.35rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    label { display: block; font-weight: 600; font-size: 0.88rem; margin-top: 8px; }
+    input, select, textarea { width: 100%; margin-top: 5px; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button { border: 0; border-radius: 8px; padding: 10px 15px; font-weight: 600; cursor: pointer; background: var(--primary); color: #fff; }
+    button.green { background: #15803d; }
+    button.ghost { background: #e2e8f0; color: var(--ink); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #f8fafc; }
+    .kpi strong { display: block; font-size: 1.3rem; color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; position: sticky; top: 0; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+    .ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .fail { background: var(--warn-bg); color: var(--warn-ink); }
+  </style>
 </head>
 <body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Auditor Integral de Tesis UDH (GEPIYT-VRI-001 · v1.0 · 25/07/2025)</h1>
+      <div class="meta">Catálogo normativo completo embebido (Proyecto Rúbrica N.º 1 e Informe Final Rúbrica N.º 2 + Evidencias).</div>
 
-    <h1>HOMENAJE</h1>
+      <div class="grid">
+        <label>Documento a evaluar
+          <select id="docTipo" onchange="renderChecklist()">
+            <option value="proyecto">Proyecto de Investigación (Rúbrica N.º 1)</option>
+            <option value="informe">Informe Final de Tesis (Rúbrica N.º 2)</option>
+          </select>
+        </label>
+        <label>Estilo de citación
+          <select id="estilo">
+            <option value="APA 7.ª ed.">APA 7.ª ed.</option>
+            <option value="Vancouver">Vancouver</option>
+          </select>
+        </label>
+        <label>Nivel académico
+          <select id="nivel">
+            <option value="pregrado">Pregrado / Título Profesional</option>
+            <option value="posgrado">Posgrado (Maestría / Doctorado)</option>
+          </select>
+        </label>
+      </div>
 
-    <div class="instrucciones">
-        <p>Presiona la tecla <span class="tecla">M</span> para mostrar el personaje <strong>Molesto</strong>.</p>
-        <p>Presiona la tecla <span class="tecla">N</span> para mostrar el personaje <strong>Feliz</strong>.</p>
+      <div class="grid">
+        <label>Título del estudio
+          <input id="titulo" placeholder="Variable(s), unidad de estudio, ámbito genérico, año (≤ 20 palabras)" />
+        </label>
+        <label>Jurado / Revisor
+          <input id="revisor" placeholder="Ej. Mg. / Dr. Nombre y Apellidos" />
+        </label>
+        <label>Subir borrador (.txt / .md)
+          <input type="file" id="archivo" accept=".txt,.md" />
+        </label>
+      </div>
+
+      <label>Contenido del proyecto o informe final
+        <textarea id="texto" rows="8" placeholder="Pega aquí el texto completo o por capítulos para auditar..."></textarea>
+      </label>
+
+      <div class="actions">
+        <button onclick="auditarTodo()">Auditar según Guía UDH</button>
+        <button class="green" onclick="exportarWord()">Generar Word de Observaciones (.doc)</button>
+        <button class="ghost" onclick="cargarDemo()">Cargar ejemplo</button>
+      </div>
     </div>
 
-    <div id="escenario" class="escenario">
-        <div id="avatar" class="avatar">😐</div>
-        <div id="mensaje" class="mensaje">Presiona M o N</div>
+    <div class="card" id="panelAuditoria" style="display:none;">
+      <h2 style="margin:0 0 6px;font-size:1.15rem;">Dictamen y Checklist Normativo</h2>
+      <p id="dictamenTexto" style="margin:0 0 10px;font-weight:700;"></p>
+      <div class="kpis">
+        <div class="kpi"><span class="meta">Criterios</span><strong id="kTotal">0</strong></div>
+        <div class="kpi"><span class="meta">Cumplen</span><strong id="kOk">0</strong></div>
+        <div class="kpi"><span class="meta">Observados</span><strong id="kFail">0</strong></div>
+        <div class="kpi"><span class="meta">Palabras título</span><strong id="kTit">0</strong></div>
+      </div>
+      <div style="max-height:540px;overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:14%">Sección / Ítem</th>
+              <th style="width:28%">Requisito Guía UDH 2025</th>
+              <th style="width:10%">Estado</th>
+              <th style="width:24%">Observación</th>
+              <th style="width:24%">Solución / Acción (editable)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
     </div>
+  </div>
 
-    <script>
-        const escenario = document.getElementById('escenario');
-        const avatar = document.getElementById('avatar');
-        const mensaje = document.getElementById('mensaje');
+  <script>
+    // Catálogo integral de la Guía UDH GEPIYT-VRI-001 (v1.0, 25/07/2025)
+    const GUIA_CATALOGO = {
+      proyecto: [
+        { sec: "Carátula / Título", req: "Línea de investigación vigente, variables, unidad de estudio, ámbito genérico (salvo permiso) y ≤ 20 palabras.", sol: "Ajuste el título a ≤ 20 palabras (sin institución/tiempo), mayúscula inicial y ámbito genérico si no hay autorización." },
+        { sec: "Cap. I · Problema", req: "Descripción (2–4 págs., 10–15 citas): tráiler, magnitud (global/nacional/regional), causas, consecuencias y alternativas.", sol: "Estructure los 5 párrafos con estadísticas vigentes y citas APA/Vancouver." },
+        { sec: "Cap. I · Formulación", req: "Problema general y específicos coherentes con el nivel y naturaleza (unidimensional/multidimensional), sin juicios de valor.", sol: "Aplique el algoritmo sintáctico de la guía y elimine términos como 'bueno', 'malo' o 'adecuado'." },
+        { sec: "Cap. I · Objetivos", req: "Objetivo general y específicos en infinitivo, alineados con título y problemas.", sol: "Use verbos en infinitivo acordes al nivel (descriptivo, relacional, explicativo, predictivo o aplicativo)." },
+        { sec: "Cap. I · Justificación", req: "Teórica, práctica, metodológica y social (un párrafo por criterio; sin exceso de citas).", sol: "Redacte aporte teórico, beneficiarios prácticos, aporte metodológico y alcance social." },
+        { sec: "Cap. I · Limitaciones", req: "Población, costo y tiempo (y validez externa), cada una con su solución.", sol: "Detalle cada limitación junto con su medida de mitigación." },
+        { sec: "Cap. I · Viabilidad", req: "Un párrafo con población (ideal >100 en observacionales), costo y duración ≤ 2 años.", sol: "Consigne acceso, financiamiento y plazo total ≤ 2 años en un solo párrafo." },
+        { sec: "Cap. II · Antecedentes", req: "6 a 9 estudios (internacionales, nacionales, locales), ≤ 5 años, orden descendente, pasado y 3.ª persona.", sol: "Incluya lugar, año, autor, título entre comillas, metodología, hallazgo y aporte; en posgrado solo posgrado." },
+        { sec: "Cap. II · Teorías/Conceptos", req: "≥ 2 teorías (general y específica: qué trata, aportes, relación) + bases conceptuales con autores institucionales.", sol: "Cite cada párrafo y organice las bases conceptuales por variable y dimensión." },
+        { sec: "Cap. II · Hipótesis", req: "Hi y H0 coherentes con problemas y nivel (en descriptivos, opcionales/comparativas).", sol: "Formule hipótesis alterna y nula para general y específicas cuando corresponda." },
+        { sec: "Cap. II · Variables", req: "Identificación según nivel (interés, supervisión, dependiente/independiente, etc.) y caracterización.", sol: "Clasifique variables de estudio y de caracterización según la tabla de la guía." },
+        { sec: "Cap. II · Operacionalización", req: "Cuadro horizontal: variable, definición conceptual/operacional, dimensiones (≥2 o 'única'), indicadores, valores, tipo, escala, instrumento.", sol: "Complete todas las columnas y verifique coherencia entre escala y prueba estadística." },
+        { sec: "Cap. III · Metodología", req: "Tipo (4 criterios de Supo), enfoque, nivel, diseño con diagrama y leyenda (en futuro en proyecto).", sol: "Incluya intervención, fuente, mediciones, variables y esquema simbólico del diseño." },
+        { sec: "Cap. III · Población/Muestra", req: "Población delimitada, inclusión (≥3) y exclusión (≥2, no negación); ≤ 300 censo o fórmula muestral con margen 5%.", sol: "Adjunte marco muestral/fórmula o justifique totalidad poblacional." },
+        { sec: "Cap. III · Instrumentos", req: "Fichas técnicas; validez cualitativa (juicio de expertos / prueba piloto 15–20) y cuantitativa (KR-20 / Cronbach > 0,7) si aplica.", sol: "Argumente omisión si es retrospectivo, mecánico o estandarizado en Perú." },
+        { sec: "Cap. III · Análisis/Ética", req: "Procesamiento, descriptivo, inferencial (ritual α = 0,05) y ética (Código UDH, Ley N.º 29733, consentimiento).", sol: "Detalle control/codificación, pruebas según normalidad y principios bioéticos." },
+        { sec: "Cap. IV · Admin.", req: "Diagrama de Gantt (planificación, ejecución, informe, publicación) y presupuesto (RR. HH., materiales, financieros).", sol: "Verifique coherencia de fases, semanas y totales presupuestarios." },
+        { sec: "Cap. V / Anexos", req: "Mínimo 25 referencias; anexos: matriz de consistencia, instrumentos, validación, permisos y consentimiento.", sol: "Complete las columnas de la matriz de consistencia y adjunte evidencias." }
+      ],
+      informe: [
+        { sec: "Preliminares", req: "Carátula, contraportada, dedicatoria (≤2), agradecimiento, índices automáticos (contenido, tablas, figuras).", sol: "Actualice campos automáticos y verifique formato oficial UDH." },
+        { sec: "Resumen / Abstract", req: "Máx. 250 palabras (Objetivo, Métodos, Resultados, Conclusión) y 5–10 palabras clave DeCS/MeSH + traducción.", sol: "Sintetice el resumen a ≤ 250 palabras y valide descriptores DeCS/MeSH." },
+        { sec: "Introducción", req: "Máx. 1,5 páginas: breve problema, objetivo, tipo de estudio y estructura del informe.", sol: "Reduzca a ≤ 1,5 páginas manteniendo el panorama general." },
+        { sec: "Cap. I–III (Pasado)", req: "Problema, marco teórico, variables, hipótesis y metodología redactados en tiempo pasado.", sol: "Actualice tiempos verbales de ejecución en metodología y capítulos previos." },
+        { sec: "Cap. IV · Resultados", req: "Descriptivos por objetivos/globales e inferenciales; coma decimal (Ley 23560), p en cursiva, <10 en letras (salvo unidades).", sol: "Corrija puntos decimales por comas, aplique cursiva a p y evite duplicar tablas/figuras." },
+        { sec: "Cap. V · Discusión", req: "Contraste con teorías y ≥3 estudios coincidentes y discrepantes; fortalezas, limitaciones y futuros estudios.", sol: "Evite repetir tablas; use conectores analíticos y sustento empírico." },
+        { sec: "Conclusiones/Rec.", req: "Conclusiones numeradas por objetivo; recomendaciones viables por niveles institucionales (con letras).", sol: "Vincule cada conclusión a su objetivo y precise acciones institucionales." },
+        { sec: "Referencias / Anexos", req: "Mínimo 50% artículos científicos; anexos + carpeta de evidencias (instrumentos pre/post, constancias, BD, consentimientos, fotos).", sol: "Verifique proporción de artículos indexados y complete la carpeta de evidencias." }
+      ]
+    };
 
-        document.addEventListener('keydown', function(event) {
-            // Convertimos la tecla presionada a mayúscula para detectar tanto 'm' como 'M'
-            const tecla = event.key.toUpperCase();
+    let estadoFilas = [];
 
-            if (tecla === 'M') {
-                // Estado Molesto
-                escenario.className = 'escenario molesto';
-                avatar.textContent = '😡';
-                mensaje.textContent = '¡Grrr! ¡Estoy muy molesto!';
-            } else if (tecla === 'N') {
-                // Estado Feliz
-                escenario.className = 'escenario feliz';
-                avatar.textContent = '😄';
-                mensaje.textContent = '¡Qué alegría! ¡Estoy feliz!';
-            }
-        });
-    </script>
+    document.getElementById("archivo").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (f) document.getElementById("texto").value = await f.text();
+    });
 
+    function cargarDemo() {
+      document.getElementById("titulo").value = "Conocimiento y prácticas de estimulación temprana en madres de niños menores de 36 meses, Huánuco 2025";
+      document.getElementById("revisor").value = "Revisor UDH (Demo)";
+      document.getElementById("texto").value = "CAPÍTULO I. Se halló p = 0.042. Se aplicó consentimiento informado según Ley N.º 29733 y matriz de consistencia.";
+      auditarTodo();
+    }
+
+    function renderChecklist() {
+      const tipo = document.getElementById("docTipo").value;
+      const base = GUIA_CATALOGO[tipo];
+      const titulo = document.getElementById("titulo").value.trim();
+      const texto = document.getElementById("texto").value.trim();
+      const palabrasTit = titulo ? titulo.split(/\s+/).length : 0;
+
+      estadoFilas = base.map((item, i) => {
+        let ok = true;
+        let obs = "Revisión manual pendiente de contraste con el documento.";
+        if (i === 0 && tipo === "proyecto") {
+          ok = palabrasTit > 0 && palabrasTit <= 20;
+          obs = `Palabras en título: ${palabrasTit} (límite 20).`;
+        } else if (item.sec.includes("Resultados")) {
+          const hayPunto = /\b\d+\.\d+\b/.test(texto);
+          ok = !hayPunto;
+          obs = hayPunto ? "Se detectaron decimales con punto (.) en el texto." : "Sin puntos decimales evidentes en el extracto.";
+        } else if (item.sec.includes("Ética") || item.req.includes("29733")) {
+          const hayEtica = /29733|consentimiento|bio[eé]tic|beneficencia/i.test(texto);
+          ok = hayEtica;
+          obs = hayEtica ? "Menciona normativa/consentimiento." : "No se evidencia mención a Ley N.º 29733 o consentimiento.";
+        }
+        return { ...item, ok, obs, solEdit: item.sol };
+      });
+
+      const okCount = estadoFilas.filter(r => r.ok).length;
+      const failCount = estadoFilas.length - okCount;
+      document.getElementById("panelAuditoria").style.display = "block";
+      document.getElementById("kTotal").textContent = estadoFilas.length;
+      document.getElementById("kOk").textContent = okCount;
+      document.getElementById("kFail").textContent = failCount;
+      document.getElementById("kTit").textContent = palabrasTit;
+      document.getElementById("dictamenTexto").textContent =
+        failCount > 0
+          ? "DICTAMEN: NO APROBADO HASTA EL LEVANTAMIENTO DE OBSERVACIONES"
+          : "DICTAMEN: APROBADO (sujeto a verificación final de anexos y evidencias)";
+
+      document.getElementById("tbody").innerHTML = estadoFilas.map((r, idx) => `
+        <tr>
+          <td><strong>${r.sec}</strong></td>
+          <td>${r.req}</td>
+          <td>
+            <select onchange="toggleEstado(${idx}, this.value)">
+              <option value="fail" ${!r.ok ? "selected" : ""}>No cumple</option>
+              <option value="ok" ${r.ok ? "selected" : ""}>Sí cumple</option>
+            </select>
+            <div style="margin-top:4px;"><span class="badge ${r.ok ? "ok" : "fail"}">${r.ok ? "Cumple" : "Observado"}</span></div>
+          </td>
+          <td>${r.obs}</td>
+          <td><textarea rows="3" onchange="estadoFilas[${idx}].solEdit = this.value">${r.solEdit}</textarea></td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleEstado(idx, val) {
+      estadoFilas[idx].ok = val === "ok";
+      renderContadores();
+    }
+
+    function renderContadores() {
+      const okCount = estadoFilas.filter(r => r.ok).length;
+      const failCount = estadoFilas.length - okCount;
+      document.getElementById("kOk").textContent = okCount;
+      document.getElementById("kFail").textContent = failCount;
+      document.getElementById("dictamenTexto").textContent =
+        failCount > 0
+          ? "DICTAMEN: NO APROBADO HASTA EL LEVANTAMIENTO DE OBSERVACIONES"
+          : "DICTAMEN: APROBADO (sujeto a verificación final de anexos y evidencias)";
+    }
+
+    function auditarTodo() { renderChecklist(); }
+
+    function exportarWord() {
+      if (!estadoFilas.length) renderChecklist();
+      const titulo = document.getElementById("titulo").value || "Sin título";
+      const revisor = document.getElementById("revisor").value || "No consignado";
+      const estilo = document.getElementById("estilo").value;
+      const nivel = document.getElementById("nivel").value;
+      const tipo = document.getElementById("docTipo").options[document.getElementById("docTipo").selectedIndex].text;
+
+      const filasHtml = estadoFilas.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${r.sec}</td>
+          <td>${r.req}</td>
+          <td>${r.ok ? "Sí cumple" : "No cumple"}</td>
+          <td>${r.obs}</td>
+          <td>${r.solEdit}</td>
+        </tr>`).join("");
+
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>Observaciones UDH</title></head>
+        <body>
+          <h1>Formato de Observaciones y Levantamiento — UDH (GEPIYT-VRI-001)</h1>
+          <p><strong>Documento:</strong> ${tipo} | <strong>Nivel:</strong> ${nivel} | <strong>Estilo:</strong> ${estilo}</p>
+          <p><strong>Título:</strong> ${titulo}</p>
+          <p><strong>Revisor:</strong> ${revisor}</p>
+          <table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-family:Calibri,Arial,sans-serif;font-size:10pt;">
+            <tr style="background:#e2e8f0;">
+              <th>N.º</th><th>Sección</th><th>Criterio UDH</th><th>Cumple</th><th>Observación</th><th>Solución / Levantamiento</th>
+            </tr>
+            ${filasHtml}
+          </table>
+        </body></html>`;
+
+      const blob = new Blob(["\ufeff", html], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Observaciones_UDH_GEPIYT-VRI-001.doc";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
 </body>
 </html>
